@@ -42,6 +42,8 @@ PETAL_OVERLAP_SLOPE = .05
 PETAL_OVERLAP_SLOPES = {"outer_04": .06, "inner_04": .08}
 PETAL_COLLAR_LENGTH = .006
 PETAL_CUP_HALF_THICKNESS = .00013
+PETAL_BLADE_HALF_THICKNESS = .000085
+PETAL_RIM_HALF_THICKNESS = .0000225
 PETAL_COLLAR_LIFT_STEP = .0007
 # User refinement: a modest backward roll and shallow side cup on the outer layer only.
 # The root, authored opening angles and middle/inner surfaces stay unchanged.
@@ -420,6 +422,11 @@ def cup_petal(vertices, variant):
     return wrapped
 
 
+def smooth_fraction(x):
+    x = max(0., min(1., x))
+    return x*x*(3-2*x)
+
+
 def refined_petal(spec):
     """Smooth the blade while preserving the original triangulated mounting collar."""
     vertices, faces, uv = petal(spec)
@@ -449,6 +456,21 @@ def refined_petal(spec):
                     coarse = [(1-fy)*q[k]+(1-fx)*s[k]+(fx+fy-1)*u[k] for k in range(3)]
                 index = back*rows*cols+i*cols+j
                 vertices[index] = [coarse[k]*(1-blend)+vertices[index][k]*blend for k in range(3)]
+    # Taper the paired surfaces about the existing cup. Use the mesh grid before
+    # the pigment UVs are cropped and mirrored, so both side edges taper equally.
+    blade_size = rows*cols
+    for index, (u, v) in enumerate(uv[:blade_size]):
+        t = 1-v
+        if t <= 1/7 + 1e-9:
+            continue
+        free_blade = smooth_fraction((t-1/7)/(.36-1/7))
+        interior = smooth_fraction(min(u, 1-u)/.20) * smooth_fraction(v/.22)
+        target = PETAL_RIM_HALF_THICKNESS + interior*(PETAL_BLADE_HALF_THICKNESS-PETAL_RIM_HALF_THICKNESS)
+        inset = .5*free_blade*(1-target/PETAL_CUP_HALF_THICKNESS)
+        front, back = vertices[index], vertices[index+blade_size]
+        offset = [(a-b)*inset for a, b in zip(front, back)]
+        vertices[index] = [a-d for a, d in zip(front, offset)]
+        vertices[index+blade_size] = [b+d for b, d in zip(back, offset)]
     return vertices, faces, uv
 
 
@@ -463,15 +485,15 @@ def main():
         g.save(p)
         records.append({'variantId':spec[0],'layer':spec[0].split('_')[0],'triangles':len(f),'surfaceRows':PETAL_ROWS,'surfaceColumns':PETAL_COLUMNS[spec[0].split('_')[0]],'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'method':'Independent LLM-authored parametric mesh, not cloud text-to-3D','brief':spec[-1],'shapeParameters':list(spec[1:-1]),'pivot':[0,0,0],'bounds':[[min(x[k] for x in v) for k in range(3)],[max(x[k] for x in v) for k in range(3)]]})
     stem=build_stem()
-    manifest={'assetLibraryVersion':'rose-llm-v10','layoutVersion':'interleaved-petals-v6','coordinates':'meters, Y-up, +Z front','source':'New LLM-authored meshes based on user-provided petaluck.zip reference images. No third-party stock models.','petals':records,'stem':{'file':'stem.glb','triangles':stem,'sha256':hashlib.sha256((OUT/'stem.glb').read_bytes()).hexdigest(),'geometryVersion':STEM_VERSION,'joints':['stem_root','stem_mid','stem_tip'],'skinned':True,'bodyRings':STEM_RINGS,'bodyRingStride':STEM_SEGMENTS+1,'bodySegments':STEM_SEGMENTS,'centerline':[stem_center(i/(STEM_RINGS-1)) for i in range(STEM_RINGS)],'neckStartFraction':NECK_START,'tipAxis':[0,math.cos(math.radians(35)),math.sin(math.radians(35))],'standaloneCorePitch':35,'runtimeCoreLocalPitch':90},'max30PetalTriangles':stem+30*max(r['triangles'] for r in records)}
+    manifest={'assetLibraryVersion':'rose-llm-v11','layoutVersion':'interleaved-petals-v6','coordinates':'meters, Y-up, +Z front','source':'New LLM-authored meshes based on user-provided petaluck.zip reference images. No third-party stock models.','petals':records,'stem':{'file':'stem.glb','triangles':stem,'sha256':hashlib.sha256((OUT/'stem.glb').read_bytes()).hexdigest(),'geometryVersion':STEM_VERSION,'joints':['stem_root','stem_mid','stem_tip'],'skinned':True,'bodyRings':STEM_RINGS,'bodyRingStride':STEM_SEGMENTS+1,'bodySegments':STEM_SEGMENTS,'centerline':[stem_center(i/(STEM_RINGS-1)) for i in range(STEM_RINGS)],'neckStartFraction':NECK_START,'tipAxis':[0,math.cos(math.radians(35)),math.sin(math.radians(35))],'standaloneCorePitch':35,'runtimeCoreLocalPitch':90},'max30PetalTriangles':stem+30*max(r['triangles'] for r in records)}
     manifest['petalCupProfiles'] = PETAL_CUP_PROFILES
     manifest['petalOverlapSlope'] = PETAL_OVERLAP_SLOPE
     manifest['petalOverlapSlopeOverrides'] = PETAL_OVERLAP_SLOPES
     manifest['petalCollarLength'] = PETAL_COLLAR_LENGTH
-    manifest['petalCupAxialHalfThickness'] = PETAL_CUP_HALF_THICKNESS
+    manifest['petalAxialHalfThicknessMeters'] = {'mount': PETAL_CUP_HALF_THICKNESS, 'blade': PETAL_BLADE_HALF_THICKNESS, 'freeRim': PETAL_RIM_HALF_THICKNESS}
     manifest['petalCollarLiftStep'] = PETAL_COLLAR_LIFT_STEP
     manifest['outerCurlRefinement'] = {'version': 'outer-curl-v1', 'extraRollMeters': OUTER_EXTRA_ROLL, 'sideCupMeters': OUTER_SIDE_CUP}
-    manifest['petalTessellation'] = {'version': 'smooth-edges-v1', 'method': 'Double both segment counts, retain every original sample; preserve the triangulated first root strip and smoothstep into the analytic blade over the second strip', 'rows': PETAL_ROWS, 'columnsByLayer': PETAL_COLUMNS, 'preservedRootFraction': 1/7, 'analyticBladeStartFraction': 2/7}
+    manifest['petalTessellation'] = {'version': 'smooth-edges-v1', 'method': 'Double both segment counts, retain the original mid-surface samples; preserve the triangulated first root strip and smoothstep into the analytic blade over the second strip', 'rows': PETAL_ROWS, 'columnsByLayer': PETAL_COLUMNS, 'preservedRootFraction': 1/7, 'analyticBladeStartFraction': 2/7}
     manifest['triangleBudgets'] = {'petal': PETAL_TRIANGLE_LIMIT, 'stem': 5000, 'max30Assembly': ROSE_TRIANGLE_LIMIT, 'authority': 'User request 2026-11-17: increase triangles to smooth the edges of all petals; supersedes original 500/20000 limits'}
     assert manifest['max30PetalTriangles'] <= ROSE_TRIANGLE_LIMIT
     manifest['runtimeLayoutNotes']='Interleaved-petals-v6 gives each mesh its own seated cup profile. Outer openings span 18-42 degrees, middle 36-66, inner 60-82, so neighboring families overlap. All membranes wrap around the blossom with nearly zero local roll. Outer rims curl gently outward. Seeded placement varies angular spacing and fine pose offsets. A small baked surface offset separates overlapping edges. Each mesh has two asymmetric UV maps. Per-petal neutral brightness and the three layer albedos are shared with the prior material revision. Petals and core share CrownMotion.'

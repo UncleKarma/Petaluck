@@ -1,5 +1,5 @@
 {
-  "assetLibraryVersion": "rose-llm-v10",
+  "assetLibraryVersion": "rose-llm-v11",
   "layoutVersion": "interleaved-petals-v6",
   "coordinates": "meters, Y-up, +Z front",
   "source": "New LLM-authored meshes based on user-provided petaluck.zip reference images. No third-party stock models.",
@@ -10,7 +10,7 @@
       "triangles": 1496,
       "surfaceRows": 15,
       "surfaceColumns": 25,
-      "sha256": "ff3572f870f48232fa8f9dbb8fa9ee0cb74870774f218a254d5c9fb0b26f4970",
+      "sha256": "7646af93eb942375d078a0edb4243666069dddb1b780b392c20726d103c2f461",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Broad rounded fan, shallow cup, rolled back upper rim.",
       "shapeParameters": [
@@ -31,12 +31,12 @@
         [
           -0.04055130805665477,
           -0.0004634924671646701,
-          -0.006653886908045036
+          -0.006551648332543306
         ],
         [
           0.038409527267744874,
-          0.09437003406632549,
-          0.005336175904525212
+          0.09433681473943019,
+          0.005233937329023483
         ]
       ]
     },
@@ -46,7 +46,7 @@
       "triangles": 1496,
       "surfaceRows": 15,
       "surfaceColumns": 25,
-      "sha256": "fc2a073cdad3a62b3b668453cf5d39009de691127a7ea4e6a4e8fbc7296b18db",
+      "sha256": "50b2020c0de053514907289323583043326ab92cb5d246595e5b70322f7f1217",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Wide oval fan, wavy lip, asymmetric left shoulder.",
       "shapeParameters": [
@@ -67,12 +67,12 @@
         [
           -0.03856605921400497,
           -0.0004292056803957083,
-          -0.00465853783512649
+          -0.004560331698429911
         ],
         [
           0.037367330479593446,
-          0.09117049580609309,
-          0.007033575625444429
+          0.09112677161696243,
+          0.006935369488747848
         ]
       ]
     },
@@ -82,7 +82,7 @@
       "triangles": 1496,
       "surfaceRows": 15,
       "surfaceColumns": 25,
-      "sha256": "79e0561c36d2fb39132d41150edffd2f8a10c5347cb8ee929e597b17860625fd",
+      "sha256": "c450737104978f6fabf02b749a355c3dab2a583cc9b02ac05ea752e4d5930ae5",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Broad fan, shallow central notch, gentle saddle bend.",
       "shapeParameters": [
@@ -103,12 +103,12 @@
         [
           -0.04114740706305331,
           -0.00044214570790906006,
-          -0.0035686727452461098
+          -0.003475575014339284
         ],
         [
           0.03873867395609509,
-          0.09031422049006674,
-          0.009286604827046435
+          0.09026047049006673,
+          0.009193507096139607
         ]
       ]
     },
@@ -118,7 +118,7 @@
       "triangles": 1496,
       "surfaceRows": 15,
       "surfaceColumns": 25,
-      "sha256": "dbe4f4be19511eeb418cf320a00d662828c275229fbd10e883d1fbf7f0cf15d6",
+      "sha256": "84c113eab29c82586877852aa87c62ed9561b2863229d19d097b355dcdbf7455",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Rounded silhouette, right lip curls outward.",
       "shapeParameters": [
@@ -139,12 +139,12 @@
         [
           -0.03867591751288481,
           -0.00040806205644471544,
-          -0.0016613976684691292
+          -0.00158150959973031
         ],
         [
           0.03614228828439881,
-          0.08943923711099222,
-          0.01260760682365207
+          0.08936730557080864,
+          0.012527718754913252
         ]
       ]
     },
@@ -154,7 +154,7 @@
       "triangles": 1496,
       "surfaceRows": 15,
       "surfaceColumns": 25,
-      "sha256": "4a54bec76f73dea3e949971d3bbe30ec41bdfcd414d4ed42b6e79b4c22205de3",
+      "sha256": "b3da64435d42f8bebdbe65bea6bf1d324279866e87d66f79c234cd119cb5aaf8",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Rounded fan, deeper bowl, smooth lip.",
       "shapeParameters": [
@@ -179,8 +179,8 @@
         ],
         [
           0.031079264384777254,
-          0.08154331782683497,
-          0.008912070423680588
+          0.08148013091221352,
+          0.008825101096785283
         ]
       ]
     },
@@ -190,7 +190,7 @@
       "triangles": 1496,
       "surfaceRows": 15,
       "surfaceColumns": 25,
-      "sha256": "337c08f85057845fe960d74e0df191fee07e277175901e10ef69056a641f657e",
+      "sha256": "f4e47e6ab35aa1f834926a338ed9ae4125ea5ccef8a308ed49020e453d521856",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Left rim folded inward, asymmetric bowl.",
       "shapeParameters": [
@@ -215,8 +215,8 @@
         ],
         [
           0.029659996977299527,
-          0.08126952475033557,
-          0.01142843383703767
+          0.08118963668159675,
+          0.011356502296854094
         ]
       ]
     },
@@ -226,7 +226,7 @@
       "triangles": 1496,
       "surfaceRows": 15,
       "surfaceColumns": 25,
-      "sha256": "fad7c3137d1c04ebf6e93097618e1b5de59319635d3358dbc9464c622cb7a2aa",
+      "sha256": "dfcd9d00bde9c1fa1d820dc93acba5a283f5def6662192339ba928ad4d8e9c3b",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Tall rounded fan, softly undulating lip.",
       "shapeParameters": [
@@ -251,8 +251,8 @@
         ],
         [
           0.02867498106575372,
-          0.08888175482787286,
-          0.011847156733773328
+          0.08879478550097754,
+          0.011783969819151889
         ]
       ]
     },
@@ -262,7 +262,7 @@
       "triangles": 1496,
       "surfaceRows": 15,
       "surfaceColumns": 25,
-      "sha256": "54e18cbc13e7e2b65161ae138f88a2404b19524ead93338b1899c243b0abebe3",
+      "sha256": "738c1af47303b304da3eb404e16c3df86e83e5b5e680c6369b0a4c567d399fd9",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Rounded spoon, gentle diagonal twist.",
       "shapeParameters": [
@@ -287,8 +287,8 @@
         ],
         [
           0.027518075241062333,
-          0.08451657071304462,
-          0.016049656453024592
+          0.08441836457634805,
+          0.016005932263893945
         ]
       ]
     },
@@ -298,7 +298,7 @@
       "triangles": 1736,
       "surfaceRows": 15,
       "surfaceColumns": 29,
-      "sha256": "4b2c47f4cfca1e8eba4caf0dcddb6b7e1a79a52cdddf3fdc1af3ad66a055177a",
+      "sha256": "9707f10ba00d0ea7ef25cd3aeebdde1ad82728e6c97c96e2204e60622e6f2412",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Narrow rounded petal, inward curl, open front.",
       "shapeParameters": [
@@ -323,8 +323,8 @@
         ],
         [
           0.020270788587647078,
-          0.06359772057921163,
-          0.009733499603320525
+          0.06350462284830481,
+          0.009679749603320525
         ]
       ]
     },
@@ -334,7 +334,7 @@
       "triangles": 1736,
       "surfaceRows": 15,
       "surfaceColumns": 29,
-      "sha256": "ee0339008ec8c32179dfa88cb33411b1a7736b6689cbd748b1d0f8658a6f0a00",
+      "sha256": "ffef19b1893936f6a9b8850bc211bf5db3c81f2880452aa99b485ddece082561",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Small cupped fan, softly folded left rim.",
       "shapeParameters": [
@@ -359,8 +359,8 @@
         ],
         [
           0.01975520139291469,
-          0.06272326358769277,
-          0.013322609352283382
+          0.06262102501219104,
+          0.013289390025388075
         ]
       ]
     },
@@ -370,7 +370,7 @@
       "triangles": 1736,
       "surfaceRows": 15,
       "surfaceColumns": 29,
-      "sha256": "149383141f560731f9ce5c212bdd607e1fa181ec7a276ff4ca2336e959f71f86",
+      "sha256": "d080ac296235689ab9d63e7d9e70e1d04c41e39b273cdddf3425a857d9c5b7f2",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Small oval, softly folded right rim.",
       "shapeParameters": [
@@ -395,8 +395,8 @@
         ],
         [
           0.017393227796920478,
-          0.06759297363881055,
-          0.012980463965154235
+          0.06748782277173165,
+          0.012958113458391327
         ]
       ]
     },
@@ -406,7 +406,7 @@
       "triangles": 1736,
       "surfaceRows": 15,
       "surfaceColumns": 29,
-      "sha256": "c04d2723321d2af4fdd864bb8066bbbd7386686fa255e3a834f289cb875ac35c",
+      "sha256": "8ef424a351f8639384b4a2daf6dfc9ffa67d1a8e53e51f6d0b9ae3c46a22c4d3",
       "method": "Independent LLM-authored parametric mesh, not cloud text-to-3D",
       "brief": "Small open cup with mild S profile and rounded lip.",
       "shapeParameters": [
@@ -431,8 +431,8 @@
         ],
         [
           0.01634402983688448,
-          0.06606370518649161,
-          0.01566960982445485
+          0.0659572513691019,
+          0.015654648716101643
         ]
       ]
     }
@@ -736,7 +736,11 @@
     "inner_04": 0.08
   },
   "petalCollarLength": 0.006,
-  "petalCupAxialHalfThickness": 0.00013,
+  "petalAxialHalfThicknessMeters": {
+    "mount": 0.00013,
+    "blade": 8.5e-05,
+    "freeRim": 2.25e-05
+  },
   "petalCollarLiftStep": 0.0007,
   "outerCurlRefinement": {
     "version": "outer-curl-v1",
@@ -745,7 +749,7 @@
   },
   "petalTessellation": {
     "version": "smooth-edges-v1",
-    "method": "Double both segment counts, retain every original sample; preserve the triangulated first root strip and smoothstep into the analytic blade over the second strip",
+    "method": "Double both segment counts, retain the original mid-surface samples; preserve the triangulated first root strip and smoothstep into the analytic blade over the second strip",
     "rows": 15,
     "columnsByLayer": {
       "outer": 25,

@@ -1,0 +1,19 @@
+#usda 1.0
+(
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Y"
+)
+def Xform "Root"
+{
+    def Material "PetalTwoWay" (
+        prepend references = @../Materials/PetalTwoWay.usda@</Root/PetalTwoWay>
+    ) {}
+    def Sphere "Sample" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        double radius = 0.04
+        rel material:binding = </Root/PetalTwoWay>
+    }
+}

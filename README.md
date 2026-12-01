@@ -1,6 +1,6 @@
 # 一瓣欢喜 / Petaluck
 
-依据 `petaluck.zip` 中 PRD v1.8 与参考图实现的 PICO Shared Space **Volume 开发版**。工程可在 Android Studio 打开，应用使用 Spatial SDK 6.2.8、Android API 35。
+依据 `petaluck.zip` 中 PRD v1.8 与参考图实现的 PICO Shared Space **Volume 开发版**。Android 工程使用 Spatial SDK 6.3.4 和 Android API 35，场景工程使用 Spatial Editor 6.3.4。头显需运行 PICO OS 6.3 或更高版本。
 
 应用显示名按系统语言选择：中文为「一瓣欢喜」，英文及其它语言默认回退为「Petaluck」。Debug 和 release 的安装包名均为 `com.example.flowertears.p18ab52cf`，启动类为 `com.unclekarma.petaluck.platform.LaunchActivity`。
 
@@ -14,7 +14,7 @@
 
 花瓣判定脱离并播放音效后，仍跟随同一次拖拽移动，取消原有 12 cm 位移上限。保留该花瓣的原生输入组件直至松手，松手后才从当前位置开始原有的缓慢飘落和淡出。直接捏合、注视捏合和最后一片花瓣使用同一流程。注视捏合先计算原始手部位置相对抓取起点的位移，再转换方向和米制单位，避免把视图原点变化加入拖拽。注视捏合在断开时保存花瓣位置，后续只把相邻手部采样之间的位移累加到当前位置，每个场景帧应用一次；静止帧不重复移动，松手前先应用尚未显示的最后一段位移。直接捏合保持原有路径。
 
-花瓣脱离时播放用户提供的 `petalDrop.wav`，从当时花瓣与花托的连接处发声。花朵先进入可操作状态，再独立准备单声道音效；音频故障不清空花朵或阻止重玩。音效使用 Android 静态短音轨与 SDK 6.2.8 的 OBJECT 空间绑定，设置为交互音效、不申请音频焦点；在写入前直接把 PCM 采样振幅缩至 0.10，音轨保持增益 1，避免依赖未经头显验证的音轨音量参数。实际播放缓冲 RMS 降低约 20 dB；这属于输入信号测量，头显听感仍待确认，不改系统音量。播完即主动停止，暂停和重玩时取消回调并清理；连续摘取不会被上一次的结束回调截断。WAV 原样保留。系统背景音并行播放、空间听感、实际音量和延迟仍待头显试听。
+花瓣脱离时播放用户提供的 `petalDrop.wav`，从当时花瓣与花托的连接处发声。花朵先进入可操作状态，再独立准备单声道音效；音频故障不清空花朵或阻止重玩。音效使用 Android 静态短音轨与 Spatial SDK 的 OBJECT 空间绑定，设置为交互音效、不申请音频焦点；在写入前直接把 PCM 采样振幅缩至 0.10，音轨保持增益 1，避免依赖未经头显验证的音轨音量参数。实际播放缓冲 RMS 降低约 20 dB；这属于输入信号测量，头显听感仍待确认，不改系统音量。播完即主动停止，暂停和重玩时取消回调并清理；连续摘取不会被上一次的结束回调截断。WAV 原样保留。系统背景音并行播放、空间听感、实际音量和延迟仍待头显试听。
 
 现同时接入 DirectPinch → drag：伸手靠近花瓣直接捏住后拖动，使用视图内三维指针坐标换算为米；GazePinch 仍沿用设备位移。抓取后锁定原花瓣、指针和坐标来源，拖出原命中范围、摘下移除碰撞体后继续跟手，松手才飘落。支持首个事件暂未报告捏合类型、随后变为 DirectPinch 的输入序列；不会将 Poke 单独当作摘取。头显运行效果仍待验证。
 
@@ -42,7 +42,7 @@
 
 ## 构建
 
-需要 JDK 21、Android SDK 35、可访问配置的 PICO Maven 仓库（当前环境使用内部 android_public 仓库）。
+需要 JDK 21、Android SDK 35，以及访问内部 `android_public` Maven 仓库的网络。Spatial SDK 6.3.4 由该仓库提供。
 
 ```bash
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ./gradlew assembleDebug

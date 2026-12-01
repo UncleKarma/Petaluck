@@ -1,0 +1,92 @@
+{
+  "builtinParameters": {},
+  "clearCoatEnabled": false,
+  "clearCoatNormalEnabled": false,
+  "frameVarying": false,
+  "samplerParameters": {
+    "baseColorMap": {
+      "addressModeU": 2,
+      "addressModeV": 2,
+      "anisotropyIndex": 0,
+      "assetPath": "../Textures/PetalBase.png",
+      "borderColor": 0,
+      "colorSpace": "",
+      "cubeWrapModeU": -1,
+      "cubeWrapModeV": -1,
+      "filterType": 1,
+      "lodMax": 65504,
+      "lodMin": 0,
+      "magFilter": -1,
+      "minFilter": -1,
+      "mipFilter": -1
+    },
+    "normalMap": {
+      "addressModeU": 2,
+      "addressModeV": 2,
+      "anisotropyIndex": 0,
+      "assetPath": "../Textures/PetalNormal.png",
+      "borderColor": 0,
+      "colorSpace": "",
+      "cubeWrapModeU": -1,
+      "cubeWrapModeV": -1,
+      "filterType": 1,
+      "lodMax": 65504,
+      "lodMin": 0,
+      "magFilter": -1,
+      "minFilter": -1,
+      "mipFilter": -1
+    },
+    "surfaceMap": {
+      "addressModeU": 2,
+      "addressModeV": 2,
+      "anisotropyIndex": 0,
+      "assetPath": "../Textures/PetalORMT.png",
+      "borderColor": 0,
+      "colorSpace": "",
+      "cubeWrapModeU": -1,
+      "cubeWrapModeV": -1,
+      "filterType": 1,
+      "lodMax": 65504,
+      "lodMin": 0,
+      "magFilter": -1,
+      "minFilter": -1,
+      "mipFilter": -1
+    }
+  },
+  "surfaceType": 2,
+  "uniformValues": {
+    "transmissionStrength": {
+      "IsColor": false,
+      "Type": 4,
+      "mxValue": {
+        "Color": false,
+        "ColorType": 0,
+        "Type": 4,
+        "Value": 0.6499999761581421
+      }
+    }
+  },
+  "writeParam": {
+    "colorSpaceMap": {},
+    "hasBitangent": false,
+    "hasColor": false,
+    "hasNormal": false,
+    "hasPosition": false,
+    "hasTangent": false,
+    "hasUV": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "inputValues": {},
+    "processInputMap": {},
+    "samplerParameterBindings": {},
+    "samplerValues": {},
+    "videoIDs": []
+  }
+}

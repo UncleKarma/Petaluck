@@ -1,0 +1,170 @@
+{
+  "activeScenePath": "Sources/Scenes/MaterialLibrary.usda",
+  "detail": "full",
+  "scenes": [
+    {
+      "bundlePath": "Sources/Scenes/MaterialLibrary.usda",
+      "container": {
+        "appContainer": "WindowContainer",
+        "bounded": true,
+        "contentHost": "SpatialView",
+        "coordinateSystem": "right-handed, meters",
+        "editorType": "Volume",
+        "isDefault": false,
+        "showUISample": false,
+        "sizeDp": [
+          320,
+          320,
+          320
+        ],
+        "sizeMeters": [
+          0.25599998235702515,
+          0.25599998235702515,
+          0.25599998235702515
+        ],
+        "source": "editor-viewport-container-settings",
+        "spaceRequirement": "SharedSpace",
+        "unit": "DevicePoint",
+        "usageHint": "Use WindowContainer with SpatialView and keep loaded content inside the authored volume."
+      },
+      "entities": [
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "name": "PetalTwoWay",
+          "parentPath": "Root",
+          "path": "Root/PetalTwoWay",
+          "resources": {
+            "materials": [
+              {
+                "path": "Scenes/MaterialLibrary/Root/PetalTwoWay",
+                "type": "SHADER_GRAPH"
+              }
+            ]
+          },
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "bounds": null,
+          "components": [],
+          "name": "Sample",
+          "parentPath": "Root",
+          "path": "Root/Sample",
+          "resources": {
+            "materials": [
+              {
+                "path": "Scenes/MaterialLibrary/Root/PetalTwoWay",
+                "type": "SHADER_GRAPH"
+              }
+            ]
+          },
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        }
+      ],
+      "entityCount": 2,
+      "guid": "af4cff5c-e8d2-42b0-a6b9-3cfa71f0ab5b",
+      "hierarchy": [
+        {
+          "active": true,
+          "children": [],
+          "name": "PetalTwoWay",
+          "path": "Root/PetalTwoWay",
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        },
+        {
+          "active": true,
+          "children": [],
+          "name": "Sample",
+          "path": "Root/Sample",
+          "transform": {
+            "position": [
+              0,
+              0,
+              0
+            ],
+            "rotation": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "scale": [
+              1,
+              1,
+              1
+            ]
+          },
+          "type": "Entity"
+        }
+      ],
+      "id": "scene:materiallibrary:36939a1e57060488",
+      "name": "MaterialLibrary",
+      "rootCount": 2,
+      "sourcePath": "Sources/Scenes/MaterialLibrary.usda",
+      "warnings": [],
+      "runtimeSceneKey": "Scenes/MaterialLibrary"
+    }
+  ],
+  "schemaVersion": "0.1",
+  "scope": "bundle_scenes",
+  "source": "pack_editor_bundle",
+  "sourceTool": "export_bundle_scene_manifest",
+  "warnings": [],
+  "runtimeSceneRoot": "Sources"
+}

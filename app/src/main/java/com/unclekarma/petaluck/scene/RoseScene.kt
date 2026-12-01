@@ -21,6 +21,7 @@ import com.pico.spatial.ui.foundation.gesture.data.InteractionKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
@@ -28,7 +29,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.*
 import kotlin.random.Random
 
-data class RoseUi(val phase: Phase = Phase.Loading, val result: String = "", val teaching: Boolean = true, val trackingLost: Boolean = false, val blessing: String = "", val roundId: Long = 0, val colorfulFinale: Boolean = false)
+data class RoseUi(val phase: Phase = Phase.Loading, val teaching: Boolean = true, val trackingLost: Boolean = false, val blessing: String = "", val roundId: Long = 0, val colorfulFinale: Boolean = false)
 
 /** All 3D writes happen on the main thread, in input callbacks or scene update events. */
 class RoseScene(context: Context) {
@@ -60,6 +61,8 @@ class RoseScene(context: Context) {
         onStopped = { endingPetalRain.stop() },
         onFinished = { /* Rain owns its 15 s deadline, beyond the 14.5 s audio clip. */ },
     )
+    private var petalBundle: AssetBundle? = null
+    private var petalTemplate: ShaderGraphMaterial? = null
     private val petalSampler = MaterialTextureSampler().apply {sWrapMode=SamplerWrapMode.CLAMP_TO_EDGE;tWrapMode=SamplerWrapMode.CLAMP_TO_EDGE}
     private var root: Entity? = null
     private var stem: Entity? = null
@@ -87,30 +90,20 @@ class RoseScene(context: Context) {
     private var trackingUnavailable = false
     private val coreMaterials = mutableListOf<Pair<UnlitMaterial,Color4>>()
     private var glowTime = 0f
-    private var resultPanel:Entity? = null
+    private val resultPanels = RoseResultPanels()
     private var messagePanel:Entity? = null
     private var completionPanel:Entity? = null
-    private val resultBinding = AttachmentBinding<Entity> {it.valid}
     private val messageBinding = AttachmentBinding<Entity> {it.valid}
     private val completionBinding = AttachmentBinding<Entity> {it.valid}
-    private data class PetalVisual(val spec: PetalSpec, val owner: Entity, val meshOwner: Entity, val material: UnlitMaterial,
+    private data class PetalVisual(val spec: PetalSpec, val owner: Entity, val meshOwner: Entity, val material: ShaderGraphMaterial,
         val shape: ShapeResource, val rest: Transform, var falling: Float = -1f, var fallStart: Transform? = null,
         var returning: Float = -1f, var returnStart: Transform? = null)
 
     fun bindPanels(content:SpatialViewContent,attachments:SpatialViewAttachments):Boolean {
         if(disposed)return false
-        val resultPanel=attachments.entity("rose_result")
+        val resultsBound = resultPanels.bind(content, attachments)
         val messagePanel=attachments.entity("rose_message")
         val completionPanel=attachments.entity("rose_completion")
-        resultBinding.bind(resultPanel) {
-            if(resultPanel!=null) {
-                resultPanel.components.set(AccessibilityComponent("占卜回应","尚未摘取"))
-                resultPanel.enabled=false
-                resultPanel.components[TransformComponent::class.java]!!.setPosition(Vector3(0f,.175f,.075f))
-                content.addEntity(resultPanel)
-                content.setAccessibilityActions(resultPanel,"rose.result") {}
-            }
-        }
         messageBinding.bind(messagePanel) {
             if(messagePanel!=null) {
                 messagePanel.components.set(AccessibilityComponent("提示与重玩操作区","花正在盛开"))
@@ -132,19 +125,44 @@ class RoseScene(context: Context) {
                 content.setAccessibilityActions(completionPanel,"rose.completion") {}
             }
         }
-        this.resultPanel=resultPanel?.takeIf {it.valid}
         this.messagePanel=messagePanel?.takeIf {it.valid}
         this.completionPanel=completionPanel?.takeIf {it.valid}
         syncPanels(ui)
-        return this.resultPanel!=null && this.messagePanel!=null && this.completionPanel!=null
+        return resultsBound && this.messagePanel!=null && this.completionPanel!=null
     }
     private suspend fun ensureAssets(config:RoundConfig) {
         textures.retain(RoseLayout.texturePaths(config)) {path->withContext(Dispatchers.IO){TextureResource.load(path,option=TextureCreateOption())}}
         if(disposed){textures.close();return}
+        if (petalTemplate == null) {
+            // Retain the bundle until all prototype and cloned material owners are gone.
+            withContext(NonCancellable) {
+                val bundle = withContext(Dispatchers.IO) { AssetBundle.load("asset://petal-material.bundle") }
+                try {
+                    val template = withContext(Dispatchers.IO) {
+                        ShaderGraphMaterial.loadFromAssetBundle(bundle, "Scenes/MaterialLibrary/Root/PetalTwoWay")
+                    }
+                    if (disposed) template.close() else {
+                        template.setBlendingMode(BlendingMode.OPAQUE)
+                        template.toGlobal()
+                        petalTemplate = template
+                        petalBundle = bundle
+                    }
+                } finally {
+                    if (petalBundle !== bundle) bundle.close()
+                }
+            }
+            if (disposed) return
+        }
         for(variant in RoseLayout.variantIds)if(prototypes[variant]?.valid!=true) {
             val entity=Entity.loadSuspend("asset://rose/$variant.glb")
             if(disposed){entity.destroy();return}
-            prototypes[variant]=entity
+            try {
+                val mesh = walk(entity).firstNotNullOf { it.components[ModelComponent::class.java] }
+                for (slot in 0 until mesh.materials.size) mesh.materials[slot] = checkNotNull(petalTemplate)
+                prototypes[variant] = entity
+            } finally {
+                if (prototypes[variant] !== entity) entity.destroy()
+            }
         }
         for(variant in RoseLayout.variantIds)if(collisionPrototypes[variant]?.valid!=true) {
             val entity=Entity.loadSuspend("asset://rose/collision-low/$variant.glb")
@@ -209,7 +227,7 @@ class RoseScene(context: Context) {
             // Do not expose a new flower beneath the outgoing surface, even if its blank draw
             // commits late. This waits for the actual acknowledgement, with the existing bound.
             frameGate.awaitReady {
-                if(!completionBuffer.enabled && completionPanel?.enabled==false)Unit else null
+                if(!completionBuffer.enabled && completionPanel?.enabledInHierarchy==false)Unit else null
             }
             stage = "retain shared assets"
             ensureAssets(config)
@@ -222,6 +240,13 @@ class RoseScene(context: Context) {
                 components.set(OpacityControllerComponent(0f))
             }
             root=anchor;content.addEntity(anchor)
+            // An oblique key illuminates both sides of the curled petals, including in
+            // rooms where the platform supplies only image-based ambient lighting.
+            anchor.addChild(Entity().apply {
+                setName("PetalKeyLight")
+                components.set(TransformComponent(Vector3.ZERO, EulerAngles(-32f, 55f, 0f), Vector3.ONE))
+                components.set(DirectionalLightComponent(Color4(1f, .98f, .95f, 1f), 900f, false))
+            })
             stage = "load stem"
             val base=Entity.loadSuspend("asset://rose/stem.glb")
             if(disposed || token!=generation){base.destroy();return}
@@ -264,22 +289,18 @@ class RoseScene(context: Context) {
             }
             for (spec in config.petals) {
                 stage = "assemble petal ${spec.id} (${spec.variant})"
-                val owner=prototypes.getValue(spec.variant).clone(Entity.CloneOptions(recursive=true)) ?: error("Petal clone failed")
+                val owner=prototypes.getValue(spec.variant).clone(Entity.CloneOptions(recursive=true, shouldShareMaterialInstance=false)) ?: error("Petal clone failed")
                 top.addChild(owner);owner.setName("Petal_${spec.id}")
                 val rest=Transform(spec.position.vector(),petalRotation(spec),Vector3.ONE*spec.scale)
                 owner.components.set(TransformComponent(rest))
                 val meshOwner=walk(owner).firstOrNull {it.components.has(ModelComponent::class.java)} ?: error("Missing petal mesh")
                 val model=meshOwner.components[ModelComponent::class.java]!!
-                // Full-color albedo preserves pale roots and richer rims without tinting them twice.
-                val material=UnlitMaterial.create().apply {
-                    val shade=spec.albedoScale
-                    setBaseColor(Color4(shade,shade,shade,1f))
-                    setBaseColorTextureParameter(MaterialTextureParameter(
-                        checkNotNull(textures[RoseLayout.texturePath(spec)]){"Layered rose texture unavailable"},
-                        petalSampler, spec.uvIndex))
-                    setCullingMode(MaterialCullingMode.NONE)
-                }
-                for(i in 0 until model.materials.size) model.materials[i]=material
+                val material = model.materials[0] as ShaderGraphMaterial
+                material.setParameter("baseColorMap", MaterialTextureParameter(
+                    checkNotNull(textures[RoseLayout.texturePath(spec)]), petalSampler, spec.uvIndex))
+                // ShaderGraph selects the authored mesh UV set in the fragment shader.
+                material.setParameter("petalUV", spec.uvIndex.toFloat())
+                material.setParameter("shade", spec.albedoScale)
                 // Same variant/pivot/local frame, using the reduced membrane for hits.
                 // The high-poly mesh above remains the sole rendered/hover/gesture owner.
                 val collisionMesh=walk(collisionPrototypes.getValue(spec.variant))
@@ -334,7 +355,7 @@ class RoseScene(context: Context) {
         s.ready();publish()
         recentColors.recordReady(s.config.colorId)
         Log.i(TAG,"RoseEntranceFinished session=${s.id} scale=1 opacity=1; interactions enabled")
-        Log.i(TAG,"RoundInputReady session=${s.id} petals=${petals.size} completionEnabled=${completionPanel?.enabled} revision=replay-hit-surface-v1")
+        Log.i(TAG,"RoundInputReady session=${s.id} petals=${petals.size} completionEnabled=${completionPanel?.enabledInHierarchy} revision=replay-hit-surface-v1")
         Log.i(TAG,"PetalCollisionReady session=${s.id} petals=${petals.size} variants=${petals.values.map {it.spec.variant}.toSet().sorted()} revision=low-poly-collision-v2 source=collision-low triangles=152")
         // Keep the audio failure boundary outside model assembly and entrance readiness.
         audioPreparationJob=sceneScope.launch {
@@ -538,7 +559,7 @@ class RoseScene(context: Context) {
                 p.fallStart=p.owner.convertTransformTo(Transform(),root);p.falling=0f
                 if(remotePetalDrag.active)gazeTrace {"release petal=${p.spec.id} fallStart=${p.fallStart}"}
                 // Opaque while attached/held. Only the released petal changes blend mode.
-                p.material.setBlendingMode(BlendingMode.TRANSPARENT)
+                p.material.setBlendingMode(BlendingMode.FADE)
                 p.owner.components[AccessibilityComponent::class.java]?.isAccessibilityElement=false
             }
             PetalState.Attached -> {
@@ -597,6 +618,7 @@ class RoseScene(context: Context) {
     private fun tick(dt:Float) {
         val s=session ?: return
         if(appPaused || busy || disposed || s.phase==Phase.Error)return
+        resultPanels.advance(dt)
         if(completionBuffer.advanceFade(dt)) applyCompletionOpacity()
         if(petals.values.any { !it.owner.valid && s.state(it.spec.id)!=PetalState.Removed }) {s.fail();publish();return}
         if(s.phase==Phase.Loading) {
@@ -625,7 +647,7 @@ class RoseScene(context: Context) {
                     setPosition(a.position+Vector3(side,-.24f*t,0f))
                     setQuaternion(a.quaternion*Quat(Vector3(1f,.3f,.2f),t*.75f))
                 }
-                p.material.setOpacity(1-t*t*(3-2*t))
+                p.material.setParameter("opacity", 1-t*t*(3-2*t))
                 if(t>=1f){p.owner.destroy();p.falling=-1f;s.removed(p.spec.id)}
             }
         }
@@ -652,9 +674,10 @@ class RoseScene(context: Context) {
     fun resume(){appPaused=false;session?.resume()}
     private fun publish() {
         val s=session ?: return
-        updateUi(RoseUi(s.phase,s.displayedResult,s.detachedCount==0,trackingUnavailable,s.blessing,s.id,s.config.colorId==RoseLayout.MULTICOLOR))
+        updateUi(RoseUi(s.phase,s.detachedCount==0,trackingUnavailable,s.blessing,s.id,s.config.colorId==RoseLayout.MULTICOLOR), s.displayedResult)
     }
-    private fun updateUi(state:RoseUi) {
+    private fun updateUi(state:RoseUi, result:String = "") {
+        resultPanels.select(result)
         if(state!=ui){
             val blessingAppeared = state.phase==Phase.Completing &&
                 (ui.roundId!=state.roundId || ui.phase!=Phase.Completing)
@@ -668,10 +691,9 @@ class RoseScene(context: Context) {
         if(disposed || !completionBuffer.committed(frame))return
         syncPanels(ui)
         Log.i(TAG,"CompletionFrameCommitted round=${frame.revealRound} serial=${frame.serial} " +
-            "stage=${if(frame.revealRound==null) "erased" else frame.draw.name} enabled=${completionPanel?.enabled} fade=${completionBuffer.fadeProgress}")
+            "stage=${if(frame.revealRound==null) "erased" else frame.draw.name} enabled=${completionPanel?.enabledInHierarchy} fade=${completionBuffer.fadeProgress}")
     }
     private fun syncPanels(state:RoseUi) {
-        resultPanel?.components?.get(AccessibilityComponent::class.java)?.value=state.result.ifEmpty{"尚未摘取"}
         messagePanel?.components?.get(AccessibilityComponent::class.java)?.value=when {
             state.phase==Phase.Loading->"花正在盛开…"
             state.phase==Phase.Error->"这朵花暂时没准备好，请再试一次。重新开始可用"
@@ -693,7 +715,6 @@ class RoseScene(context: Context) {
         // owner enabled only through the blank commit, then disable it between rounds.
         completionPanel?.enabled=completionBuffer.enabled
         messagePanel?.enabled=!completing
-        resultPanel?.enabled=state.result.isNotEmpty()
     }
     private fun applyCompletionOpacity() {
         val progress = completionBuffer.fadeProgress
@@ -720,12 +741,14 @@ class RoseScene(context: Context) {
         petalAudio.close()
         endingMusic.close()
         endingPetalRain.close()
-        resultBinding.clear();messageBinding.clear();completionBinding.clear()
+        messageBinding.clear();completionBinding.clear()
         completionBuffer.reset()
         completionFrameRequest=null
         completionPresentedRound=null
-        resultPanel=null;messagePanel=null;completionPanel=null
+        messagePanel=null;completionPanel=null
         prototypes.values.forEach {if(it.valid)it.destroy()};prototypes.clear();textures.close()
+        petalTemplate?.close(); petalTemplate = null
+        petalBundle?.close(); petalBundle = null
         collisionPrototypes.values.forEach {if(it.valid)it.destroy()};collisionPrototypes.clear()
     }
     private fun walk(entity:Entity):Sequence<Entity> = sequence {yield(entity);for(c in entity.getChildren())yieldAll(walk(c))}

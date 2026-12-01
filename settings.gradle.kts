@@ -24,6 +24,13 @@ dependencyResolutionManagement {
             url = uri("https://artifact.bytedance.com/repository/Volcengine")
             name = ""
         }
+        maven {
+            name = "picoSpatialInternal"
+            url = uri("https://maven.byted.org/repository/android_public")
+            content {
+                includeGroupAndSubgroups("com.pico.spatial")
+            }
+        }
     }
 }
 

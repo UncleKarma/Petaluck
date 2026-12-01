@@ -58,7 +58,8 @@ def measure(curled_before):
             previous, _ = read_mesh(curled_before/(name+'.glb'))
             grid = v.reshape(2, rec['surfaceRows'], rec['surfaceColumns'], 3)
             old_grid = previous.reshape(2, old['surfaceRows'], old['surfaceColumns'], 3)
-            assert np.array_equal(grid[:, ::2, ::2], old_grid), f'{name}: moved an original sample'
+            assert np.array_equal(grid[:, :3:2, ::2], old_grid[:, :2]), f'{name}: moved the mount'
+            assert np.allclose(grid.mean(axis=0)[::2, ::2], old_grid.mean(axis=0), rtol=0, atol=1e-8), name
             # Every exported triangle must have nonzero area, including the thin closed rim.
             triangles = v[faces]
             area = np.linalg.norm(np.cross(triangles[:, 1]-triangles[:, 0], triangles[:, 2]-triangles[:, 0]), axis=1)
@@ -66,15 +67,15 @@ def measure(curled_before):
             points, _, _ = generator.refined_petal(spec)
             reference = np.array(points).reshape(
                 2, generator.PETAL_ROWS, generator.PETAL_COLUMNS[rec['layer']], 3)
-            before_error = chord_error(perimeter(old_grid[0]), perimeter(reference[0]), 8)
-            after_error = chord_error(perimeter(grid[0]), perimeter(reference[0]), 4)
+            before_error = chord_error(perimeter(old_grid.mean(axis=0)), perimeter(reference.mean(axis=0)), 8)
+            after_error = chord_error(perimeter(grid.mean(axis=0)), perimeter(reference.mean(axis=0)), 4)
             assert after_error < before_error*.55, f'{name}: insufficient edge smoothing: {before_error} -> {after_error}'
             # Consistent 70%-length cross sections compare the three corresponding families.
-            cross_section = grid[0, round(.7*(rows-1))]
+            cross_section = grid.mean(axis=0)[round(.7*(rows-1))]
             tangent = np.diff(cross_section, axis=0)
             tangent /= np.linalg.norm(tangent, axis=1)[:, None]
             turn = np.degrees(np.arccos(np.clip(np.sum(tangent[:-1]*tangent[1:], axis=1), -1, 1))).sum()
-            records.append({'variant': name, 'triangles': len(faces), 'originalSamplesUnchanged': True,
+            records.append({'variant': name, 'triangles': len(faces), 'originalMidSurfacePreserved': True, 'mountUnchanged': True,
                             'maxEdgeChordErrorBeforeMm': before_error*1000,
                             'maxEdgeChordErrorAfterMm': after_error*1000,
                             'crossSectionTurnDegrees': float(turn)})
@@ -85,7 +86,7 @@ def measure(curled_before):
         assert records[i]['crossSectionTurnDegrees'] < records[i+4]['crossSectionTurnDegrees'] < records[i+8]['crossSectionTurnDegrees']
     report = {'passed': True, 'assetLibraryVersion': manifest['assetLibraryVersion'], 'petals': records,
               'max30PetalTriangles': manifest['max30PetalTriangles'],
-              'scope': 'Actual GLB vertex preservation, nondegenerate faces and contour approximation; paired-family cross-section comparison. Not headset appearance or performance.'}
+              'scope': 'Actual GLB mounting collar and mid-surface preservation, nondegenerate faces and contour approximation; paired-family cross-section comparison. Not headset appearance or performance.'}
     (ROOT/'docs/petal-smooth-edges-v1-measurement.json').write_text(json.dumps(report, indent=2)+'\n')
     return report
 

@@ -1,6 +1,6 @@
 # PetalRain — Spatial Editor 花瓣雨
 
-独立 Editor 6.2.4 工程，场景由原生 Editor MCP 创建、配置和保存。
+独立 Spatial Editor 6.3.4 工程。场景最初由 6.2.4 的原生 Editor MCP 创建、配置和保存。
 打开 `PetalRain.spatialproject`，当前场景为 `Sources/Scenes/PetalRain.usda`。
 
 ## 交付

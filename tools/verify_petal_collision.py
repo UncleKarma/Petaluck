@@ -41,14 +41,27 @@ def verify():
         assert all(count == 1 and edges[b, a] == 1 for (a, b), count in edges.items())
         low, high = np.array(low), np.array(high)
         assert np.isfinite(low).all()
-        differences = np.linalg.norm(low[:, None] - high[None, :], axis=2).min(axis=1)
-        assert differences.max() < 1e-8, (variant, differences.max())
+        low_grid = low.reshape(2, 8, -1, 3)
+        grid = high.reshape(2, renders[variant]['surfaceRows'], renders[variant]['surfaceColumns'], 3)
+        coarse = grid[:, ::2, ::2]
+        assert np.array_equal(coarse[:, :2], low_grid[:, :2]), variant
+        middle_error = np.linalg.norm(coarse.mean(axis=0)-low_grid.mean(axis=0), axis=-1)
+        assert middle_error.max() < 1e-8, variant
+        # The visible shell tapers symmetrically inside the original collision shell.
+        differences = np.linalg.norm(coarse-low_grid, axis=-1)
+        assert differences.max() <= .00010751, variant
+        thickness = np.linalg.norm(grid[0]-grid[1], axis=-1)
+        np.testing.assert_allclose(thickness[:3], .00026, rtol=0, atol=1e-8)
+        np.testing.assert_allclose(thickness[-1], .000045, rtol=0, atol=1e-8)
+        np.testing.assert_allclose(thickness[6:, [0, -1]], .000045, rtol=0, atol=1e-8)
+        np.testing.assert_allclose(thickness[7, grid.shape[2]//2], .00017, rtol=0, atol=1e-8)
         results.append({'variant': variant, 'collisionTriangles': len(faces),
                         'renderTriangles': len(high_faces),
-                        'maxOriginalVertexErrorMeters': float(differences.max()),
+                        'maxCoarseMidSurfaceErrorMeters': float(middle_error.max()),
+                        'maxSurfaceInsetMeters': float(differences.max()),
                         'sha256': record['sha256']})
     report = {'revision': manifest['version'], 'status': 'PASS', 'variants': results,
-              'scope': 'Asset identity, matching local frames, closed meshes and retained coarse vertices; native gaze selection requires physical retest'}
+              'scope': 'Asset identity, matching local frames, closed meshes and retained mounting collar, coarse mid-surface and tapered display thickness; native gaze selection requires physical retest'}
     (ROOT / 'docs/petal-collision-v1-verification.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report))
 

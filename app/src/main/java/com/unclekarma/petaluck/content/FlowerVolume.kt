@@ -2,7 +2,6 @@ package com.unclekarma.petaluck.content
 
 import android.view.ViewTreeObserver
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
@@ -24,6 +23,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.unclekarma.petaluck.domain.Phase
 import com.unclekarma.petaluck.platform.SpatialApplication
+import com.unclekarma.petaluck.scene.RoseResultLabel
 import com.unclekarma.petaluck.scene.RoseScene
 import com.unclekarma.petaluck.scene.RoseUi
 import com.pico.spatial.ui.design.Button
@@ -37,7 +37,6 @@ import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import com.pico.spatial.ui.platform.containers.StageStyle
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.delay
 
 @Composable
 fun FlowerVolume(modifier:Modifier) {
@@ -80,19 +79,12 @@ fun FlowerVolume(modifier:Modifier) {
         attachments={
             // Creating a native attachment before its first surface frame can cache an empty owner.
             if(panelsReady) {
-                AttachmentPanel(id="rose_result") {
-                    val ui=scene.ui
-                    Box(Modifier.width(560.dp).height(104.dp).semantics {liveRegion=LiveRegionMode.Polite},contentAlignment=Alignment.Center) {
-                        var displayed by remember(ui.roundId) {mutableStateOf("")}
-                        var targetAlpha by remember(ui.roundId) {mutableStateOf(0f)}
-                        LaunchedEffect(ui.roundId,ui.result) {
-                            targetAlpha=0f
-                            if(ui.result.isEmpty()){displayed="";return@LaunchedEffect}
-                            delay(90);displayed=ui.result;targetAlpha=1f
+                for (label in RoseResultLabel.entries) {
+                    AttachmentPanel(id=label.panelId) {
+                        Box(Modifier.width(560.dp).height(104.dp).semantics {liveRegion=LiveRegionMode.Polite},
+                            contentAlignment=Alignment.Center) {
+                            RoseLargeText(text=label.text)
                         }
-                        val alpha by animateFloatAsState(targetAlpha,tween(90),label="resultFade")
-                        // Empty/new-round content must not wait for an effect or a fade-out.
-                        RoseLargeText(text=if(ui.result.isEmpty()) "" else displayed,modifier=Modifier.alpha(alpha))
                     }
                 }
                 AttachmentPanel(id="rose_message") {

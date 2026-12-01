@@ -1,0 +1,29 @@
+#usda 1.0
+(
+    defaultPrim = "Root"
+    metersPerUnit = 1
+)
+
+def Xform "Root"
+{
+    def Material "PetalTwoWay" (
+        customData = {
+            string materialType = "SHADER_GRAPH"
+            string shaderGraphGuid = "44fb16b1-d58e-4625-ab3c-11240d418525"
+        }
+    )
+    {
+        token outputs:mtlx:surface.connect = </Root/PetalTwoWay/FreedomMat.outputs:out>
+        token outputs:spatial:vertex
+        float2 ui:nodegraph:subgraphOutputs:pos = (377.25, 102.75)
+
+        def Shader "FreedomMat"
+        {
+            uniform token info:id = "ND_freedom_mat_surfaceshader"
+            asset inputs:matFile = @PetalTwoWay.shader@
+            token outputs:out
+            float2 ui:nodegraph:node:pos = (93.5, 102.75)
+            int ui:nodegraph:node:stackingOrder = 15
+        }
+    }
+}
